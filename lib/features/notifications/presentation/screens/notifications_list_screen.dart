@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../shared/widgets/standard_app_bar.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/empty_list_state.dart';
 import '../../../../shared/widgets/horizontal_filter_bar.dart';
@@ -12,12 +13,14 @@ class NotificationsListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
     final notificationsAsync = ref.watch(notificationsListProvider);
     final activeFilter = ref.watch(notificationFilterProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notificaciones'),
+      backgroundColor: colors.surface,
+      appBar: StandardAppBar(
+        title: 'Notificaciones',
         actions: [
           IconButton(
             tooltip: 'Marcar todas como leídas',
@@ -83,7 +86,10 @@ class NotificationsListScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const Divider(height: 1),
+          Divider(
+            height: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.4),
+          ),
 
           // Lista Reactiva de Notificaciones
           Expanded(

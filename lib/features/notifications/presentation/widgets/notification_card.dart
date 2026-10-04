@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:d_una_app/core/theme/app_theme.dart';
 import '../../domain/entities/app_notification.dart';
 import '../providers/notifications_providers.dart';
 import 'send_reminder_whatsapp_sheet.dart';
@@ -28,9 +30,9 @@ class NotificationCard extends ConsumerWidget {
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           color: colors.errorContainer,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(Icons.delete_outline, color: colors.onErrorContainer),
+        child: Icon(Symbols.delete, color: colors.onErrorContainer),
       ),
       onDismissed: (_) {
         ref.read(notificationsRepositoryProvider).deleteNotification(notification.id);
@@ -40,7 +42,7 @@ class NotificationCard extends ConsumerWidget {
         onDismissed?.call();
       },
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         onTap: () {
           if (!notification.isRead) {
             ref.read(notificationsRepositoryProvider).markAsRead(notification.id);
@@ -52,12 +54,12 @@ class NotificationCard extends ConsumerWidget {
           }
         },
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: notification.isRead
                 ? colors.surfaceContainerLow
                 : colors.primaryContainer.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: notification.isRead
                   ? colors.outlineVariant.withValues(alpha: 0.5)
@@ -77,7 +79,7 @@ class NotificationCard extends ConsumerWidget {
                     width: 28,
                     height: 28,
                     errorBuilder: (_, _, _) =>
-                        const Icon(Icons.notifications, size: 28),
+                        const Icon(Symbols.notifications, size: 28),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -123,19 +125,33 @@ class NotificationCard extends ConsumerWidget {
                 ),
               ),
 
-              // Botón de Acción Especial: WhatsApp para recordatorios de vencimiento
+              // Botón de Acción Especial: WhatsApp con diseño corporativo
               if (notification.isActionableWhatsApp) ...[
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.chat, size: 18),
-                    label: const Text('Recordar por WhatsApp (1 crédito)'),
-                    style: FilledButton.styleFrom(
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colors.greenBase,
+                      foregroundColor: colors.greenBaseOn,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 16,
+                      ),
+                    ),
+                    icon: Image.asset(
+                      'assets/icons/whatsapp_icon.png',
+                      width: 20,
+                      height: 20,
+                      color: colors.greenBaseOn,
+                    ),
+                    label: const Text(
+                      'Recordar por WhatsApp (1 crédito)',
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
                       showModalBottomSheet(
@@ -159,7 +175,7 @@ class NotificationCard extends ConsumerWidget {
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                     ),
-                    icon: const Icon(Icons.arrow_forward, size: 16),
+                    icon: const Icon(Symbols.arrow_forward, size: 16),
                     label: const Text('Ver detalle'),
                     onPressed: () {
                       if (!notification.isRead) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:d_una_app/shared/widgets/standard_app_bar.dart';
 import '../../../notifications/presentation/providers/notification_settings_provider.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
@@ -12,18 +13,29 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notificaciones'),
+      backgroundColor: colors.surface,
+      appBar: const StandardAppBar(
+        title: 'Notificaciones',
       ),
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (settings) {
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             children: [
+              // Texto introductorio descriptivo
+              Text(
+                'Personaliza qué alertas y recordatorios automáticos deseas recibir en tu dispositivo para mantenerte al tanto de la actividad de tus cotizaciones, reportes y órdenes.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurface,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 24),
+
               // Sección: Visor Web y Terceros
-              _buildSectionHeader(context, 'VISOR WEB Y TERCEROS'),
+              _buildSectionHeader(context, 'Visor web y terceros'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Cambios de estado por terceros'),
@@ -39,10 +51,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       );
                 },
               ),
-              const Divider(height: 32),
+              const SizedBox(height: 28),
 
               // Sección: Documentos por Vencer
-              _buildSectionHeader(context, 'DOCUMENTOS POR VENCER'),
+              _buildSectionHeader(context, 'Documentos por vencer'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Recordatorios de vencimiento'),
@@ -59,38 +71,56 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 },
               ),
               if (settings.notifyExpiringDocuments) ...[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Anticipación del recordatorio'),
-                  subtitle: Text(
-                    '${settings.expiringDocumentsLeadDays} día(s) antes del vencimiento',
-                  ),
-                  trailing: DropdownButton<int>(
-                    value: settings.expiringDocumentsLeadDays,
-                    underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: 1, child: Text('1 día antes')),
-                      DropdownMenuItem(value: 2, child: Text('2 días antes')),
-                      DropdownMenuItem(value: 3, child: Text('3 días antes')),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Anticipación del recordatorio',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [1, 2, 3].map((days) {
+                          final isSelected =
+                              settings.expiringDocumentsLeadDays == days;
+                          return ChoiceChip(
+                            label: Text(
+                              '$days ${days == 1 ? "día" : "días"} antes',
+                            ),
+                            selected: isSelected,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (selected) {
+                              if (selected) {
+                                ref
+                                    .read(
+                                      notificationSettingsNotifierProvider
+                                          .notifier,
+                                    )
+                                    .updateSettings(
+                                      settings.copyWith(
+                                        expiringDocumentsLeadDays: days,
+                                      ),
+                                    );
+                              }
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref
-                            .read(notificationSettingsNotifierProvider.notifier)
-                            .updateSettings(
-                              settings.copyWith(
-                                expiringDocumentsLeadDays: val,
-                              ),
-                            );
-                      }
-                    },
                   ),
                 ),
               ],
-              const Divider(height: 32),
+              const SizedBox(height: 28),
 
               // Sección: Finalización de Documentos
-              _buildSectionHeader(context, 'FINALIZACIÓN DE DOCUMENTOS'),
+              _buildSectionHeader(context, 'Finalización de documentos'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Recordar finalizar cotizaciones y órdenes'),
@@ -107,35 +137,51 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 },
               ),
               if (settings.notifyFinalizationReminders) ...[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Recordar tras aprobación'),
-                  subtitle: Text(
-                    '${settings.finalizationReminderDays} días después de ser aprobada',
-                  ),
-                  trailing: DropdownButton<int>(
-                    value: settings.finalizationReminderDays,
-                    underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: 1, child: Text('1 día')),
-                      DropdownMenuItem(value: 3, child: Text('3 días')),
-                      DropdownMenuItem(value: 5, child: Text('5 días')),
-                      DropdownMenuItem(value: 7, child: Text('7 días')),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Recordar tras aprobación',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [1, 3, 5, 7].map((days) {
+                          final isSelected =
+                              settings.finalizationReminderDays == days;
+                          return ChoiceChip(
+                            label: Text('$days ${days == 1 ? "día" : "días"}'),
+                            selected: isSelected,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (selected) {
+                              if (selected) {
+                                ref
+                                    .read(
+                                      notificationSettingsNotifierProvider
+                                          .notifier,
+                                    )
+                                    .updateSettings(
+                                      settings.copyWith(
+                                        finalizationReminderDays: days,
+                                      ),
+                                    );
+                              }
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref
-                            .read(notificationSettingsNotifierProvider.notifier)
-                            .updateSettings(
-                              settings.copyWith(
-                                finalizationReminderDays: val,
-                              ),
-                            );
-                      }
-                    },
                   ),
                 ),
               ],
+              const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Recordar finalizar reportes de servicio'),
@@ -151,34 +197,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       );
                 },
               ),
-              const Divider(height: 32),
-
-              // Aviso Informativo de Seguridad
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 20,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Las notificaciones de verificación de perfil y seguridad siempre se mantienen activas para proteger tu cuenta.',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 32),
             ],
           );
         },
@@ -188,15 +207,15 @@ class NotificationSettingsScreen extends ConsumerWidget {
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0, top: 4.0),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colors.primary,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
-            ),
+        style: textTheme.titleSmall?.copyWith(
+          color: colors.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
