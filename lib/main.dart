@@ -9,6 +9,7 @@ import 'core/services/reconnection_sync_service.dart';
 import 'core/providers/network_status_provider.dart';
 import 'package:d_una_app/shared/providers/pdf_preview_provider.dart';
 import 'core/widgets/connectivity_gate.dart';
+import 'core/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/providers/draft_providers.dart';
 
@@ -28,6 +29,9 @@ void main() async {
     ),
     debug: true, // Enable debug logs to track connection issues
   );
+
+  // Inicialización de Push Notifications de forma asíncrona y segura
+  PushNotificationService.instance.initialize();
 
   // Check session validity (5 days inactivity rule)
   final sessionManager = SessionManager();
@@ -72,6 +76,9 @@ class RootAppState extends State<RootApp> {
     );
 
     try {
+      // 0. Desregistrar Token Push
+      await PushNotificationService.instance.unregisterCurrentToken();
+
       // 1. Clear Supabase Auth
       await Supabase.instance.client.auth.signOut();
 

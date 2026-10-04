@@ -54,6 +54,8 @@ import 'package:d_una_app/features/profile/presentation/screens/verification_scr
 import 'package:d_una_app/features/profile/presentation/screens/credit_history_screen.dart';
 import '../../features/portfolio/presentation/suppliers_directory/screens/suppliers_directory_screen.dart';
 import 'package:d_una_app/features/settings/presentation/screens/settings_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_list_screen.dart';
+import '../../features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:d_una_app/features/settings/presentation/screens/brands_list_screen.dart';
 import 'package:d_una_app/features/settings/presentation/screens/categories_list_screen.dart';
 import 'package:d_una_app/features/settings/presentation/screens/uoms_list_screen.dart';
@@ -729,9 +731,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
     ...deliveryNotesRoutes,
     GoRoute(
+      path: '/notifications',
+      builder: (context, state) => const NotificationsListScreen(),
+    ),
+    GoRoute(
       path: '/settings',
       builder: (context, state) => const SettingsScreen(),
       routes: [
+        GoRoute(
+          path: 'notifications',
+          builder: (context, state) => const NotificationSettingsScreen(),
+        ),
         GoRoute(
           path: 'brands',
           builder: (context, state) => const BrandsListScreen(),

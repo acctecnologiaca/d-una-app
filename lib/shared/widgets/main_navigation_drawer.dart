@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../features/notifications/presentation/providers/notifications_providers.dart';
 import 'app_toast.dart';
 
-class MainNavigationDrawer extends StatelessWidget {
+class MainNavigationDrawer extends ConsumerWidget {
   const MainNavigationDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     //final textTheme = Theme.of(context).textTheme;
     final String currentRoute = GoRouterState.of(context).uri.path;
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Drawer(
       backgroundColor: colors.surfaceContainerLow,
@@ -103,6 +106,20 @@ class MainNavigationDrawer extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     context: context,
+                    icon: Symbols.notifications,
+                    label: 'Notificaciones',
+                    route: '/notifications',
+                    currentRoute: currentRoute,
+                    trailing: unreadCount > 0
+                        ? Badge.count(
+                            count: unreadCount,
+                            backgroundColor: colors.error,
+                            textColor: colors.onError,
+                          )
+                        : null,
+                  ),
+                  _buildMenuItem(
+                    context: context,
                     icon: Symbols.settings,
                     label: 'Configuración',
                     route: '/settings', // Placeholder route
@@ -130,6 +147,7 @@ class MainNavigationDrawer extends StatelessWidget {
     required String label,
     required String route,
     required String currentRoute,
+    Widget? trailing,
   }) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -154,6 +172,7 @@ class MainNavigationDrawer extends StatelessWidget {
           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
         ),
       ),
+      trailing: trailing,
       selected: isSelected,
       selectedTileColor: colors.secondaryContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
@@ -165,7 +184,8 @@ class MainNavigationDrawer extends StatelessWidget {
             route == '/collaborators' ||
             route == '/my-purchases' ||
             route == '/supplier-orders' ||
-            route == '/delivery-notes') {
+            route == '/delivery-notes' ||
+            route == '/notifications') {
           context.push(route);
         } else {
           // Disable navigation if route is placeholder and doesn't exist yet,

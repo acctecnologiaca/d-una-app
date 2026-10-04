@@ -6,6 +6,7 @@ import '../../../../../features/profile/presentation/providers/profile_provider.
 import '../../../../../shared/widgets/custom_search_bar.dart';
 import '../../../../../shared/widgets/sort_selector.dart';
 import '../../../../../shared/widgets/user_profile_avatar.dart';
+import '../../../../../shared/widgets/notification_badge_icon.dart';
 import '../../../../../shared/widgets/empty_list_state.dart';
 import '../../../../../shared/widgets/paginated_list_view.dart';
 import '../../../../../shared/widgets/friendly_error_widget.dart';
@@ -269,7 +270,14 @@ class _ReportsListScreenState extends ConsumerState<ReportsListScreen>
               fontWeight: FontWeight.w500,
             ),
           ),
-          const UserProfileAvatar(),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              NotificationBadgeIcon(),
+              SizedBox(width: 4),
+              UserProfileAvatar(),
+            ],
+          ),
         ],
       ),
     );

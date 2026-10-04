@@ -100,7 +100,11 @@ class SettingsScreen extends StatelessWidget {
           const Divider(height: 32),
 
           // Group 4: General (No header)
-          _buildSettingsItem('Notificaciones', context, onTap: () {}),
+          _buildSettingsItem(
+            'Notificaciones',
+            context,
+            onTap: () => context.push('/settings/notifications'),
+          ),
           _buildSettingsItem('Acerca de...', context, onTap: () {}),
 
           // Bottom padding

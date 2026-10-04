@@ -20,7 +20,7 @@ class ViewProductDetailsSheet extends StatelessWidget {
   // Header Card Data
   final double subtotal;
   final double totalQuantity;
-  final double totalAvailableStock;
+  final double? totalAvailableStock;
   final bool hasOwnInventory;
   final bool hasSupplierInventory;
   final bool isTemporal;
@@ -40,7 +40,7 @@ class ViewProductDetailsSheet extends StatelessWidget {
     required this.origins,
     required this.subtotal,
     required this.totalQuantity,
-    required this.totalAvailableStock,
+    this.totalAvailableStock,
     required this.hasOwnInventory,
     required this.hasSupplierInventory,
     required this.isTemporal,
@@ -61,7 +61,7 @@ class ViewProductDetailsSheet extends StatelessWidget {
     required List<ProductOrigin> origins,
     required double subtotal,
     required double totalQuantity,
-    required double totalAvailableStock,
+    double? totalAvailableStock,
     required bool hasOwnInventory,
     required bool hasSupplierInventory,
     required bool isTemporal,

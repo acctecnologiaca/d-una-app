@@ -172,7 +172,7 @@ class _ViewQuoteProductsTabState extends ConsumerState<ViewQuoteProductsTab> {
                 final groupName = firstItem.name;
 
                 double totalQuantity = 0;
-                double totalAvailableStock = 0;
+                double? totalAvailableStock;
                 double totalCost = 0;
                 double subtotal = 0;
 
@@ -193,22 +193,23 @@ class _ViewQuoteProductsTabState extends ConsumerState<ViewQuoteProductsTab> {
                 alertsBySource = {};
 
                 if (!isTemporal) {
+                  double accumulatedStock = 0.0;
+                  bool hasAnyStockData = false;
+
                   for (var item in items) {
                     if (item.sourceType == QuoteItemSourceType.external) {
-                      totalAvailableStock += item.quantity;
+                      accumulatedStock += item.quantity;
+                      hasAnyStockData = true;
                       continue;
                     }
                     final vInfo = validationState.items[item.id];
                     // SYNC: Use fresh stock from validation if available
                     if (vInfo != null) {
-                      totalAvailableStock += vInfo.currentStock;
-                    } else if (item.sourceType ==
-                        QuoteItemSourceType.external) {
-                      totalAvailableStock += item.quantity;
-                    } else {
-                      // Fallback to model stock (usually null for loaded quotes)
-                      totalAvailableStock +=
-                          item.availableStock ?? double.infinity;
+                      accumulatedStock += vInfo.availableStock;
+                      hasAnyStockData = true;
+                    } else if (item.availableStock != null) {
+                      accumulatedStock += item.availableStock!;
+                      hasAnyStockData = true;
                     }
 
                     // Collect alerts per source
@@ -218,11 +219,17 @@ class _ViewQuoteProductsTabState extends ConsumerState<ViewQuoteProductsTab> {
                           .addAll(vInfo.statuses);
                     }
                   }
+
+                  if (hasAnyStockData) {
+                    totalAvailableStock = accumulatedStock;
+                  }
                 } else {
                   // Para productos temporales, el stock disponible es igual a la cantidad solicitada
+                  double accumulatedStock = 0.0;
                   for (var item in items) {
-                    totalAvailableStock += item.quantity;
+                    accumulatedStock += item.quantity;
                   }
+                  totalAvailableStock = accumulatedStock;
                 }
 
                 // Convert to source alerts list for the card

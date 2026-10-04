@@ -9,6 +9,7 @@ import 'package:d_una_app/shared/utils/fab_scroll_padding.dart';
 import 'package:d_una_app/shared/widgets/empty_list_state.dart';
 import 'package:d_una_app/shared/widgets/paginated_list_view.dart';
 import 'package:d_una_app/shared/widgets/friendly_error_widget.dart';
+import 'package:d_una_app/shared/widgets/notification_badge_icon.dart';
 import 'package:d_una_app/features/profile/presentation/providers/profile_provider.dart';
 import '../../../domain/models/delivery_note_model.dart';
 import '../providers/delivery_notes_providers.dart';
@@ -280,6 +281,8 @@ class _DeliveryNotesListScreenState extends ConsumerState<DeliveryNotesListScree
               fontWeight: FontWeight.w500,
             ),
           ),
+          const Spacer(),
+          const NotificationBadgeIcon(),
         ],
       ),
     );

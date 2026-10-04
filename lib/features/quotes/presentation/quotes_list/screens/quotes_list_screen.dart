@@ -13,6 +13,7 @@ import '../../../../../shared/widgets/friendly_error_widget.dart';
 import '../../create_quote/providers/create_quote_provider.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../../shared/widgets/user_profile_avatar.dart';
+import '../../../../../shared/widgets/notification_badge_icon.dart';
 import '../../../../../shared/widgets/empty_list_state.dart';
 import '../../../../../shared/widgets/paginated_list_view.dart';
 import '../quote_selection_actions.dart';
@@ -277,7 +278,14 @@ class _QuotesListScreenState extends ConsumerState<QuotesListScreen>
               fontWeight: FontWeight.w500,
             ),
           ),
-          const UserProfileAvatar(),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              NotificationBadgeIcon(),
+              SizedBox(width: 4),
+              UserProfileAvatar(),
+            ],
+          ),
         ],
       ),
     );

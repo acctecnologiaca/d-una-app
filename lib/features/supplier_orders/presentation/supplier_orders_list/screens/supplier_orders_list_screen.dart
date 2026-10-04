@@ -8,6 +8,7 @@ import 'package:d_una_app/shared/utils/fab_scroll_padding.dart';
 import 'package:d_una_app/shared/widgets/empty_list_state.dart';
 import 'package:d_una_app/shared/widgets/paginated_list_view.dart';
 import 'package:d_una_app/shared/widgets/friendly_error_widget.dart';
+import 'package:d_una_app/shared/widgets/notification_badge_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:d_una_app/features/profile/presentation/providers/profile_provider.dart';
 import 'package:d_una_app/features/profile/domain/models/user_profile.dart';
@@ -317,6 +318,8 @@ class _SupplierOrdersListScreenState
               fontWeight: FontWeight.w500,
             ),
           ),
+          const Spacer(),
+          const NotificationBadgeIcon(),
         ],
       ),
     );

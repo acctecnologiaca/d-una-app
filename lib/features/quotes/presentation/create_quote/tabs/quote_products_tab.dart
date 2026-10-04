@@ -207,10 +207,9 @@ class _QuoteProductsTabState extends ConsumerState<QuoteProductsTab>
                     } else {
                       final vInfo = validationState.items[item.id];
                       if (vInfo != null) {
-                        totalAvailableStock += vInfo.currentStock;
+                        totalAvailableStock += vInfo.availableStock;
                       } else {
-                        totalAvailableStock +=
-                            item.availableStock ?? double.infinity;
+                        totalAvailableStock += item.availableStock ?? 0.0;
                       }
                     }
 

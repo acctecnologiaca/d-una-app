@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'widgets/dashboard_card.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:d_una_app/shared/widgets/user_profile_avatar.dart';
+import 'package:d_una_app/shared/widgets/notification_badge_icon.dart';
 
 class PortfolioScreen extends ConsumerWidget {
   const PortfolioScreen({super.key});
@@ -36,7 +37,14 @@ class PortfolioScreen extends ConsumerWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const UserProfileAvatar(),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      NotificationBadgeIcon(),
+                      SizedBox(width: 4),
+                      UserProfileAvatar(),
+                    ],
+                  ),
                 ],
               ),
             ),

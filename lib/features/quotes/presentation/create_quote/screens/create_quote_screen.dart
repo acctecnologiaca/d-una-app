@@ -19,6 +19,8 @@ import '../../../../supplier_orders/domain/models/supplier_order_status.dart';
 import '../../../../supplier_orders/presentation/supplier_orders_list/providers/supplier_orders_providers.dart';
 import '../../../domain/models/quote_model.dart' show QuoteStatus;
 import '../../quotes_list/providers/quotes_provider.dart';
+import 'package:d_una_app/core/providers/network_status_provider.dart';
+import '../providers/quote_validation_provider.dart';
 
 class CreateQuoteScreen extends ConsumerStatefulWidget {
   final String? quoteId;
@@ -265,6 +267,12 @@ class _CreateQuoteScreenState extends ConsumerState<CreateQuoteScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<NetworkStatusState>(networkStatusProvider, (previous, next) {
+      if (previous != null && !previous.isOnline && next.isOnline) {
+        ref.read(quoteValidationProvider(null).notifier).startValidation();
+      }
+    });
+
     final colors = Theme.of(context).colorScheme;
     final state = ref.watch(createQuoteProvider);
 

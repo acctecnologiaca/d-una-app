@@ -12,6 +12,7 @@ import '../../../shared/widgets/custom_extended_fab.dart';
 import '../../../shared/utils/fab_scroll_padding.dart';
 import '../../../shared/widgets/standard_list_item.dart';
 import '../../../shared/widgets/user_profile_avatar.dart';
+import '../../../shared/widgets/notification_badge_icon.dart';
 import '../../../../shared/widgets/empty_list_state.dart';
 import '../../../../shared/widgets/paginated_list_view.dart';
 import 'package:d_una_app/features/ads/presentation/providers/ads_provider.dart';
@@ -73,7 +74,14 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const UserProfileAvatar(),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      NotificationBadgeIcon(),
+                      SizedBox(width: 4),
+                      UserProfileAvatar(),
+                    ],
+                  ),
                 ],
               ),
             ),

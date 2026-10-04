@@ -1063,7 +1063,7 @@ class CreateQuoteNotifier extends StateNotifier<QuoteState> {
             item.sourceType == QuoteItemSourceType.external;
         final available = isManual
             ? double.infinity
-            : (item.availableStock ?? double.infinity);
+            : (item.availableStock ?? 0.0);
         if (item.quantity < available) {
           double canAdd = available - item.quantity;
           double toAdd = needed > canAdd ? canAdd : needed;

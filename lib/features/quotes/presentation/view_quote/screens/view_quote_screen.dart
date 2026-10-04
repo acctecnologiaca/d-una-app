@@ -190,6 +190,11 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen>
               .loadExistingQuote(widget.quoteId);
           ref.invalidate(linkedSupplierOrdersProvider(widget.quoteId));
           ref.invalidate(linkedDeliveryNotesProvider(widget.quoteId));
+        } else {
+          // Si la cotización ya estaba cargada pero falló la validación de stock por falta de red
+          ref
+              .read(quoteValidationProvider(widget.quoteId).notifier)
+              .startValidation();
         }
       }
     });

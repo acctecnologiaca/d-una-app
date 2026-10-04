@@ -16,7 +16,7 @@ class QuoteAddedProductCard extends StatelessWidget {
   final String? model;
   final double subtotal; // Changed from salePrice
   final double totalQuantity;
-  final double totalAvailableStock;
+  final double? totalAvailableStock;
   final double? reservedStock;
   final String uom;
   final String? uomIconName;
@@ -45,7 +45,7 @@ class QuoteAddedProductCard extends StatelessWidget {
     this.model,
     required this.subtotal,
     required this.totalQuantity,
-    required this.totalAvailableStock,
+    this.totalAvailableStock,
     this.reservedStock,
     required this.uom,
     this.uomIconName,
@@ -211,7 +211,7 @@ class QuoteAddedProductCard extends StatelessWidget {
                   label: 'Cantidad:',
                   value: totalQuantity,
                   min: 1, // Minimum 1, otherwise they should delete it
-                  max: totalAvailableStock,
+                  max: totalAvailableStock ?? totalQuantity,
                   onChanged: onQuantityChanged,
                 ),
               ],

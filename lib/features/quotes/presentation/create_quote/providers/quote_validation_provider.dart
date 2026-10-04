@@ -22,6 +22,10 @@ class QuoteValidationItem {
     this.reservedStock = 0.0,
   });
 
+  /// Stock real disponible descontando reservas
+  double get availableStock =>
+      (currentStock - reservedStock).clamp(0.0, double.infinity);
+
   /// Convenience: true if the item has no issues.
   bool get isOk => statuses.isEmpty;
 }
@@ -29,16 +33,27 @@ class QuoteValidationItem {
 class QuoteValidationState {
   final Map<String, QuoteValidationItem> items;
   final bool isValidating;
+  final bool hasError;
+  final String? errorMessage;
 
-  QuoteValidationState({this.items = const {}, this.isValidating = false});
+  QuoteValidationState({
+    this.items = const {},
+    this.isValidating = false,
+    this.hasError = false,
+    this.errorMessage,
+  });
 
   QuoteValidationState copyWith({
     Map<String, QuoteValidationItem>? items,
     bool? isValidating,
+    bool? hasError,
+    String? errorMessage,
   }) {
     return QuoteValidationState(
       items: items ?? this.items,
       isValidating: isValidating ?? this.isValidating,
+      hasError: hasError ?? this.hasError,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 }
@@ -77,7 +92,7 @@ class QuoteValidationNotifier extends StateNotifier<QuoteValidationState> {
       return;
     }
 
-    state = state.copyWith(isValidating: true);
+    state = state.copyWith(isValidating: true, hasError: false, errorMessage: null);
     debugPrint('🚀 Iniciando validación para ${quoteState.products.length} productos totales...');
 
     try {
@@ -171,12 +186,16 @@ class QuoteValidationNotifier extends StateNotifier<QuoteValidationState> {
         );
       }
 
-      state = state.copyWith(items: newValidationMap, isValidating: false);
+      state = state.copyWith(items: newValidationMap, isValidating: false, hasError: false);
       debugPrint('🏁 Validación finalizada exitosamente');
     } catch (e, stack) {
       debugPrint('❌ ERROR EN VALIDACIÓN: $e');
       debugPrint(stack.toString());
-      state = state.copyWith(isValidating: false);
+      state = state.copyWith(
+        isValidating: false,
+        hasError: true,
+        errorMessage: e.toString(),
+      );
     }
   }
 }
