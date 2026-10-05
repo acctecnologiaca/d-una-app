@@ -38,9 +38,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
               _buildSectionHeader(context, 'Visor web y terceros'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Cambios de estado por terceros'),
-                subtitle: const Text(
+                activeThumbColor: colors.primary,
+                title: Text(
+                  'Cambios de estado por terceros',
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Text(
                   'Avisarme cuando clientes o proveedores abran, evalúen, aprueben o rechacen documentos.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 value: settings.notifyDocumentStatusChanges,
                 onChanged: (val) {
@@ -57,9 +67,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
               _buildSectionHeader(context, 'Documentos por vencer'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Recordatorios de vencimiento'),
-                subtitle: const Text(
+                activeThumbColor: colors.primary,
+                title: Text(
+                  'Recordatorios de vencimiento',
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Text(
                   'Avisarme de cotizaciones próximas a expirar sin respuesta.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 value: settings.notifyExpiringDocuments,
                 onChanged: (val) {
@@ -123,9 +143,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
               _buildSectionHeader(context, 'Finalización de documentos'),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Recordar finalizar cotizaciones y órdenes'),
-                subtitle: const Text(
+                activeThumbColor: colors.primary,
+                title: Text(
+                  'Recordar finalizar cotizaciones y órdenes',
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Text(
                   'Avisarme cuando una cotización u orden aprobada lleve tiempo sin ser finalizada.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 value: settings.notifyFinalizationReminders,
                 onChanged: (val) {
@@ -184,9 +214,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Recordar finalizar reportes de servicio'),
-                subtitle: const Text(
+                activeThumbColor: colors.primary,
+                title: Text(
+                  'Recordar finalizar reportes de servicio',
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Text(
                   'Avisarme a las 24h tras la fecha de ejecución si aún permanece abierto.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 value: settings.notifyReportFinalization,
                 onChanged: (val) {

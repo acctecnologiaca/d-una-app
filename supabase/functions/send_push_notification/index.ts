@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
             title: title,
             body: message,
             sound: "default",
+            android_channel_id: "high_importance_channel",
           },
           data: {
             notification_id: notificationId || "",

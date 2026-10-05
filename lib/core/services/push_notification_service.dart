@@ -4,6 +4,19 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Handler de nivel superior obligatorio para FCM en segundo plano y app cerrada.
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  try {
+    await Firebase.initializeApp();
+    debugPrint(
+      '[PushNotificationService] Mensaje background/cerrado recibido: ${message.notification?.title ?? message.data['title']}',
+    );
+  } catch (e) {
+    debugPrint('[PushNotificationService] Error en background handler: $e');
+  }
+}
+
 /// Servicio centralizado de notificaciones push vía Firebase Cloud Messaging (FCM).
 ///
 /// Diseñado con tolerancia a fallos: si `google-services.json` no está presente
@@ -28,9 +41,19 @@ class PushNotificationService {
       // 1. Inicializar Firebase Core
       await Firebase.initializeApp();
 
+      // 2. Registrar handler de segundo plano para app dormida o cerrada
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
       final messaging = FirebaseMessaging.instance;
 
-      // 2. Solicitar permisos de notificación (Android 13+ e iOS)
+      // 3. Configurar presentación visual de notificaciones
+      await messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      // 4. Solicitar permisos de notificación (Android 13+ e iOS)
       final settings = await messaging.requestPermission(
         alert: true,
         badge: true,
@@ -40,18 +63,18 @@ class PushNotificationService {
 
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
-        // 3. Obtener token del dispositivo
+        // 5. Obtener token del dispositivo
         final token = await messaging.getToken();
         if (token != null) {
           await registerTokenInSupabase(token);
         }
 
-        // 4. Escuchar renovaciones de token
+        // 6. Escuchar renovaciones de token
         messaging.onTokenRefresh.listen((newToken) {
           registerTokenInSupabase(newToken);
         });
 
-        // 5. Escuchar mensajes en primer plano (Foreground)
+        // 7. Escuchar mensajes en primer plano (Foreground)
         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
           debugPrint(
             '[PushNotificationService] Mensaje foreground recibido: ${message.notification?.title}',
