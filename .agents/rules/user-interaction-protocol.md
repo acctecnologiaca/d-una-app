@@ -52,9 +52,6 @@ Una vez que el usuario apruebe el plan (vía `/ejecutar_pdi`, `Procede`, `Aproba
 
 ## Behavioral Rules
 
-- **Quota Control:** In every response provided, the model must include a
-  section at the end titled "Resource Control" indicating the number of input
-  and output quota consumed and how many are left.
 - **Prohibition of automatic execution:** Never write the full code block
   (boilerplate or complex logic) until the user confirms the plan is correct.
 - **Skill Documentation Prompt (Mandatory):** Each time a standardization or
