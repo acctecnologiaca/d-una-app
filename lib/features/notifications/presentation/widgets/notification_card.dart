@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:d_una_app/core/theme/app_theme.dart';
+import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/custom_dialog.dart';
 import '../../domain/entities/app_notification.dart';
 import '../providers/notifications_providers.dart';
 import 'send_reminder_whatsapp_sheet.dart';
+
+enum _ReminderDismissAction { keepReminder, suppressPermanently }
 
 class NotificationCard extends ConsumerWidget {
   final AppNotification notification;
@@ -34,11 +38,72 @@ class NotificationCard extends ConsumerWidget {
         ),
         child: Icon(Symbols.delete, color: colors.onErrorContainer),
       ),
-      onDismissed: (_) {
-        ref.read(notificationsRepositoryProvider).deleteNotification(notification.id);
-        if (!notification.isRead) {
-          ref.read(unreadNotificationsCountProvider.notifier).decrement();
+      confirmDismiss: (direction) async {
+        bool suppressPermanently = false;
+
+        // Si es recordatorio y ya va por la 2da o más ocurrencia, preguntar decisión
+        if (notification.type.isReminder && notification.occurrenceNumber >= 2) {
+          final action = await CustomDialog.show<_ReminderDismissAction>(
+            context: context,
+            dialog: CustomDialog.vertical(
+              icon: Symbols.notifications_paused,
+              title: '¿Qué deseas hacer con este recordatorio?',
+              contentText:
+                  'Es la vez #${notification.occurrenceNumber} que recibes este aviso. Puedes mantenerlo para recibir otro recordatorio más adelante o descartarlo definitivamente para este documento.',
+              actions: [
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(_ReminderDismissAction.keepReminder),
+                  child: const Text('Mantener recordatorio'),
+                ),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.error,
+                    side: BorderSide(color: colors.error),
+                  ),
+                  onPressed: () =>
+                      Navigator.of(context).pop(_ReminderDismissAction.suppressPermanently),
+                  child: const Text('Descartar definitivamente'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(null),
+                  child: const Text('Cancelar'),
+                ),
+              ],
+            ),
+          );
+
+          if (action == null) {
+            return false;
+          }
+          suppressPermanently = (action == _ReminderDismissAction.suppressPermanently);
         }
+
+        try {
+          await ref.read(notificationsRepositoryProvider).deleteNotification(
+                notification.id,
+                suppressFuture: suppressPermanently,
+              );
+          if (!notification.isRead) {
+            ref.read(unreadNotificationsCountProvider.notifier).decrement();
+          }
+          if (suppressPermanently && context.mounted) {
+            AppToast.info(
+              context,
+              message: 'Recordatorio descartado definitivamente para este documento.',
+            );
+          }
+          return true;
+        } catch (_) {
+          if (context.mounted) {
+            AppToast.error(
+              context,
+              message: 'No se pudo descartar la notificación. Intenta nuevamente.',
+            );
+          }
+          return false;
+        }
+      },
+      onDismissed: (_) {
         onDismissed?.call();
       },
       child: InkWell(

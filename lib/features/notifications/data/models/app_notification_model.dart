@@ -12,6 +12,9 @@ class AppNotificationModel extends AppNotification {
     required super.isRead,
     required super.createdAt,
     super.readAt,
+    super.deletedAt,
+    super.suppressFutureReminders = false,
+    super.occurrenceNumber = 1,
   });
 
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
@@ -27,6 +30,12 @@ class AppNotificationModel extends AppNotification {
       readAt: json['read_at'] != null
           ? DateTime.parse(json['read_at'] as String)
           : null,
+      deletedAt: json['deleted_at'] != null
+          ? DateTime.parse(json['deleted_at'] as String)
+          : null,
+      suppressFutureReminders:
+          json['suppress_future_reminders'] as bool? ?? false,
+      occurrenceNumber: json['occurrence_number'] as int? ?? 1,
     );
   }
 
@@ -40,5 +49,8 @@ class AppNotificationModel extends AppNotification {
         'is_read': isRead,
         'created_at': createdAt.toIso8601String(),
         'read_at': readAt?.toIso8601String(),
+        'deleted_at': deletedAt?.toIso8601String(),
+        'suppress_future_reminders': suppressFutureReminders,
+        'occurrence_number': occurrenceNumber,
       };
 }

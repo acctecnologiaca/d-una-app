@@ -11,11 +11,16 @@ enum NotificationType {
 
   final String value;
   const NotificationType(this.value);
-
   static NotificationType fromString(String val) {
     return NotificationType.values.firstWhere(
       (e) => e.value == val,
       orElse: () => NotificationType.other,
     );
   }
+
+  bool get isReminder =>
+      this == NotificationType.expiringQuote ||
+      this == NotificationType.quoteFinalizationReminder ||
+      this == NotificationType.supplierOrderFinalizationReminder ||
+      this == NotificationType.reportFinalizationReminder;
 }

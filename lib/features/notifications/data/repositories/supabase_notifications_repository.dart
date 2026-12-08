@@ -26,7 +26,8 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
     var query = _client
         .from('notifications')
         .select('*')
-        .eq('user_id', _currentUserId);
+        .eq('user_id', _currentUserId)
+        .isFilter('deleted_at', null);
 
     if (onlyUnread == true) {
       query = query.eq('is_read', false);
@@ -48,6 +49,7 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
         .from('notifications')
         .count(CountOption.exact)
         .eq('user_id', _currentUserId)
+        .isFilter('deleted_at', null)
         .eq('is_read', false);
     return count;
   }
@@ -62,15 +64,36 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
 
   @override
   Future<void> markAllAsRead() async {
-    await _client.from('notifications').update({
-      'is_read': true,
-      'read_at': DateTime.now().toIso8601String(),
-    }).eq('user_id', _currentUserId).eq('is_read', false);
+    await _client
+        .from('notifications')
+        .update({
+          'is_read': true,
+          'read_at': DateTime.now().toIso8601String(),
+        })
+        .eq('user_id', _currentUserId)
+        .isFilter('deleted_at', null)
+        .eq('is_read', false);
   }
 
   @override
-  Future<void> deleteNotification(String notificationId) async {
-    await _client.from('notifications').delete().eq('id', notificationId);
+  Future<void> deleteNotification(
+    String notificationId, {
+    bool suppressFuture = false,
+  }) async {
+    final nowIso = DateTime.now().toIso8601String();
+    final payload = <String, dynamic>{
+      'deleted_at': nowIso,
+      'is_read': true,
+      'read_at': nowIso,
+    };
+    if (suppressFuture) {
+      payload['suppress_future_reminders'] = true;
+    }
+    await _client
+        .from('notifications')
+        .update(payload)
+        .eq('id', notificationId)
+        .eq('user_id', _currentUserId);
   }
 
   @override

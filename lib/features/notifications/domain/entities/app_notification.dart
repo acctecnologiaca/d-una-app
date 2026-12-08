@@ -10,6 +10,9 @@ class AppNotification {
   final bool isRead;
   final DateTime createdAt;
   final DateTime? readAt;
+  final DateTime? deletedAt;
+  final bool suppressFutureReminders;
+  final int occurrenceNumber;
 
   const AppNotification({
     required this.id,
@@ -21,6 +24,9 @@ class AppNotification {
     required this.isRead,
     required this.createdAt,
     this.readAt,
+    this.deletedAt,
+    this.suppressFutureReminders = false,
+    this.occurrenceNumber = 1,
   });
 
   /// Retorna el icono oficial correspondiente de assets/icons/status_*.png

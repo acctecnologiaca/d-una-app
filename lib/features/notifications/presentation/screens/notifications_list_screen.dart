@@ -106,11 +106,21 @@ class NotificationsListScreen extends ConsumerWidget {
                 error: (e, _) => Center(child: Text('Error: $e')),
                 data: (notifications) {
                   if (notifications.isEmpty) {
-                    return EmptyListState(
-                      icon: Symbols.notifications_off,
-                      message: activeFilter == 'all'
-                          ? 'No tienes notificaciones por el momento.'
-                          : 'No se encontraron notificaciones en esta categoría.',
+                    return LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: EmptyListState(
+                            icon: Symbols.notifications_off,
+                            message: activeFilter == 'all'
+                                ? 'No tienes notificaciones por el momento.'
+                                : 'No se encontraron notificaciones en esta categoría.',
+                          ),
+                        ),
+                      ),
                     );
                   }
 

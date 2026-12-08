@@ -15,7 +15,10 @@ abstract class NotificationsRepository {
 
   Future<void> markAllAsRead();
 
-  Future<void> deleteNotification(String notificationId);
+  Future<void> deleteNotification(
+    String notificationId, {
+    bool suppressFuture = false,
+  });
 
   Future<NotificationSettings> getSettings();
 
